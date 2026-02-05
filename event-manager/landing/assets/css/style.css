@@ -1,0 +1,90 @@
+/* CSS 변수 설정 */
+:root {
+    --bs-primary: #1F2937; /* 다크 네이비/그레이 */
+    --bs-secondary: #0070F3; /* 포인트 컬러 (세련된 블루) */
+    --bs-warning: #FFC107;
+    --font-family-sans-serif: 'GmarketSansMedium', sans-serif;
+    --gnb-height: 72px;
+}
+
+body {
+    font-family: var(--font-family-sans-serif);
+    background-color: #F9FAFB;
+    scroll-behavior: smooth;
+    padding-top: var(--gnb-height); /* GNB 고정 시 콘텐츠 가림 방지 */
+}
+
+/* 폰트 및 패딩 */
+.section-padding { padding: 100px 0; }
+@media (max-width: 768px) {
+    .section-padding { padding: 60px 0; }
+    .hero-section h1 { font-size: 2.5rem; }
+}
+
+/* Hero 섹션 */
+.hero-section {
+    background: linear-gradient(135deg, var(--bs-primary) 0%, #374151 100%);
+    color: #fff;
+    min-height: calc(100vh - var(--gnb-height));
+    display: flex;
+    align-items: center;
+    text-align: center;
+}
+.hero-section h1 { font-weight: 700; }
+.text-secondary-point { color: var(--bs-secondary) !important; }
+
+/* 카드 디자인 및 호버 효과 */
+.card {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    transition: all 0.35s ease;
+    background-color: #fff;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 32px rgba(0,0,0,0.1);
+}
+
+/* 데모 영역 */
+.demo-content {
+    min-height: 400px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+}
+
+/* 버튼 개선 */
+.btn {
+    transition: all 0.3s ease-in-out;
+    font-weight: 700;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* 푸터 */
+footer {
+    background-color: #111827;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.9rem;
+}
+
+/* GNB 탭 활성화 상태 개선 */
+.nav-tabs .nav-link.active {
+    font-weight: 700;
+    color: var(--bs-secondary) !important;
+    border: none;
+    border-bottom: 3px solid var(--bs-secondary);
+    background-color: transparent !important;
+}
+.nav-tabs .nav-link {
+    color: var(--bs-dark) !important;
+    transition: color 0.2s;
+}

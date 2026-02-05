@@ -1,0 +1,128 @@
+#sidebar {
+  min-width: 260px;
+  max-width: 260px;
+  min-height: 100vh;
+  background: #2d3436;
+  color: #fff;
+  transition: all 0.3s;
+  box-shadow: 2px 0 6px rgba(0,0,0,0.1);
+}
+
+#sidebar.no-transition {
+  transition: unset;
+}
+
+#sidebar .p-3 {
+  padding: 20px;
+}
+
+#sidebar h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #eee;
+}
+
+#sidebar .nav-link {
+  color: #ccc;
+  font-size: 0.95rem;
+  padding: 8px 15px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  transition: all 0.2s;
+}
+
+#sidebar .nav-link:hover {
+  background: #3d4446;
+  color: #fff;
+  text-decoration: none;
+}
+
+#sidebar .nav-link.active {
+  background: linear-gradient(135deg, #007bff 0%, #0056d2 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 0 6px rgba(0, 123, 255, 0.3);
+}
+
+/* ▼ 아이콘 부분 예쁘게 */
+#sidebar .nav-link.category::after,
+#sidebar .nav-link.submenu-toggle::after,
+#sidebar .nav-link.subsubmenu-toggle::after {
+  content: "›";
+  float: right;
+  transition: transform 0.2s;
+}
+
+#sidebar .nav-link.active::after {
+  transform: rotate(90deg);
+}
+
+#sidebar .submenu,
+#sidebar .subsubmenu {
+  display: none;
+}
+
+#sidebar .submenu.show,
+#sidebar .subsubmenu.show {
+  display: block;
+}
+
+#sidebar .submenu {
+  padding-left: 15px;
+  border-left: 1px solid rgba(255,255,255,0.1);
+  margin-left: 5px;
+}
+
+#sidebar .submenu .nav-link {
+  font-size: 0.9rem;
+  padding: 6px 12px;
+}
+
+#sidebar .subsubmenu {
+  padding-left: 25px;
+  border-left: 1px dashed rgba(255,255,255,0.1);
+  margin-left: 5px;
+}
+
+#sidebar .subsubmenu .nav-link {
+  font-size: 0.85rem;
+  padding: 5px 12px;
+}
+
+/* #content {
+  transition: margin-left 0.3s;
+  margin-left: 350px;
+  padding: 25px;
+  background: #f8f9fa;
+  min-height: 100vh;
+} */
+
+#sidebar.collapsed {
+  margin-left: -260px;
+}
+
+#content.expanded {
+  margin-left: 0;
+}
+
+#sidebar a {
+  color: unset;
+  text-decoration: none;
+}
+
+#sidebarToggle {
+  background: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: all 0.2s;
+}
+
+#sidebarToggle:hover {
+  background: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
