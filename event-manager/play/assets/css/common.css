@@ -1,3 +1,9 @@
+/* ========================================
+   WinPlug Common Styles - Modern
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 .winplug-root {
     width: 100%;
     height: 100%;
@@ -5,7 +11,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-family: 'Gmarket', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ------------------------------
@@ -15,42 +21,54 @@
     position: relative;
     transform: translateX(-50%);
     left: 50%;
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     justify-content: space-between;
     width: 80%;
-    aspect-ratio: 1 / 0.17;
+    padding: 12px 20px;
     align-items: center;
-    background: #E4E4E4B8;
-    border-radius: 5vw;
-    border: 1px solid #D8D4D4;
-    padding: 0 10%;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     font-weight: 500;
-    font-size: 18px;
+    font-size: 15px;
+    color: #475569;
 }
 
 .winplug-root .game-count-wrap .game-count {
-    color: #FF5F37;
+    color: #6366f1;
     font-weight: 700;
+    font-size: 16px;
+}
+
+.winplug-root .game-count-wrap .game-count-number {
+    font-size: 20px;
 }
 
 /* ------------------------------
     결과 팝업
- ------------------------------ */
+------------------------------ */
 .winplug-root .result-popup-container {
     position: absolute;
     background: #FFFFFF;
     width: 100%;
     aspect-ratio: 1 / 1.3;
-    border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border-radius: 24px;
+    box-shadow:
+        0 25px 50px rgba(0,0,0,0.15),
+        0 0 0 1px rgba(0,0,0,0.05);
     overflow: hidden;
     opacity: 0;
     z-index: -999;
+    transform: scale(0.95);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .winplug-root .result-popup-container.active {
     opacity: 1;
     z-index: 99;
+    transform: scale(1);
 }
 
 .winplug-root .result-popup-container .result-popup-wrap {
@@ -72,7 +90,11 @@
 .winplug-root .result-popup-container .result-text {
     font-weight: 700;
     font-size: 1.5em;
-    color: #1a1a1a;
+    color: #1e293b;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .winplug-root .result-popup-container .result-prize-image-wrap {
@@ -88,12 +110,16 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #f8f9fa;
-    border-radius: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 20px;
+    border: 1px solid rgba(0,0,0,0.05);
 }
 
 .winplug-root .result-popup-container .result-prize-image img {
     height: 100%;
+    max-width: 90%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.1));
 }
 
 .result-popup-container .result-prize-content {
@@ -104,8 +130,9 @@
     text-align: center;
     font-size: 1em;
     font-weight: 500;
-    color: #4a4a4a;
-    line-height: 1.5;
+    color: #64748b;
+    line-height: 1.6;
+    padding: 0 24px;
 }
 
 .winplug-root .result-popup-container .result-btns {
@@ -117,103 +144,112 @@
 .winplug-root .result-popup-container .result-btns .button {
     color: #FFF;
     font-weight: 600;
-    font-size: 0.9em;
+    font-size: 0.95em;
     width: 100%;
     border-radius: unset;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .winplug-root .result-popup-container .result-btns .button:hover {
-    opacity: 0.9;
+    filter: brightness(1.05);
 }
 
 .winplug-root .result-popup-container .result-btns .button:active {
-    opacity: 0.8;
+    filter: brightness(0.95);
 }
 
 .winplug-root .result-popup-container .result-btns .btn-ok {
-    background: #4A90E2;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
 }
 
 /* ------------------------------
     알림 팝업
- ------------------------------ */
+------------------------------ */
 .winplug-root .alert-popup-container {
     position: absolute;
     background: #FFFFFF;
-    width: 200px;
-    aspect-ratio: 1 / 0.5;
+    width: 280px;
+    padding: 24px;
     border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    box-shadow:
+        0 25px 50px rgba(0,0,0,0.15),
+        0 0 0 1px rgba(0,0,0,0.05);
     overflow: hidden;
     opacity: 0;
     z-index: -999;
+    transform: scale(0.95);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .winplug-root .alert-popup-container.active {
     opacity: 1;
     z-index: 99;
+    transform: scale(1);
 }
 
 .winplug-root .alert-popup-container .alert-popup-wrap {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 75%;
+    padding: 16px 0;
+    font-size: 15px;
+    color: #475569;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.5;
 }
 
 .winplug-root .alert-popup-container .alert-btns {
     display: flex;
     width: 100%;
-    height: 25%;
+    gap: 10px;
+    margin-top: 8px;
 }
 
 .winplug-root .alert-popup-container .alert-btns .button {
     color: #FFF;
     font-weight: 600;
-    font-size: 0.9em;
+    font-size: 14px;
     width: 100%;
-    border-radius: unset;
+    padding: 12px 16px;
+    border-radius: 12px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .winplug-root .alert-popup-container .alert-btns .button:hover {
-    opacity: 0.9;
+    transform: translateY(-1px);
 }
 
 .winplug-root .alert-popup-container .alert-btns .button:active {
-    opacity: 0.8;
+    transform: translateY(0);
 }
 
 .winplug-root .alert-popup-container .alert-btns .btn-ok {
-    background: #4A90E2;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
 }
 
 .winplug-root .alert-popup-container .alert-btns .btn-login-wrap {
     display: none;
     width: 100%;
-    background: #00ff7c;
 }
 
 .winplug-root .alert-popup-container .alert-btns .btn-login {
-    background: #00ff7c;
-    height: 100%;
-}
-
-.winplug-root .alert-popup-container .alert-popup-wrap {
-    /*font-size: 26px;*/
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 /* 버튼 영역 */
 .winplug-root .btns {
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     gap: 12px;
     justify-content: center;
@@ -221,42 +257,71 @@
 
 /* 공통 버튼 스타일 */
 .winplug-root .btns button {
-    padding: 6px 13px;
-    font-size: clamp(14px, 3vw, 18px);
+    padding: 10px 20px;
+    font-size: 15px;
     border: none;
-    border-radius: 6px;
+    border-radius: 12px;
     cursor: pointer;
     font-weight: 600;
-    transition: 0.15s;
-    letter-spacing: 1px;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
     white-space: nowrap;
 }
 
 /* 시작 버튼 */
 .winplug-root .btn-start {
-    background: linear-gradient(135deg, #ff4d4d, #ff1a1a);
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
     color: #fff;
-    box-shadow: 0 4px 10px rgba(255,0,0,0.3);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
 }
 
 .winplug-root .btn-start:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(255,0,0,0.4);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.winplug-root .btn-start:active {
+    transform: translateY(0);
 }
 
 /* 중지 버튼 */
 .winplug-root .btn-stop {
-    background: linear-gradient(135deg, #4da6ff, #1a8cff);
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: #fff;
-    box-shadow: 0 4px 10px rgba(0,100,255,0.3);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
 }
 
 .winplug-root .btn-stop:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(0,100,255,0.4);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+}
+
+.winplug-root .btn-stop:active {
+    transform: translateY(0);
 }
 
 .winplug-root .btn-stop:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ------------------------------
+    반응형
+------------------------------ */
+@media (max-width: 480px) {
+    .winplug-root .game-count-wrap {
+        font-size: 13px;
+        padding: 10px 16px;
+    }
+
+    .winplug-root .game-count-wrap .game-count-number {
+        font-size: 17px;
+    }
+
+    .winplug-root .alert-popup-container {
+        width: 260px;
+        padding: 20px;
+    }
 }
