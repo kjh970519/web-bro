@@ -70,6 +70,10 @@ $route['inquiry/submit']                = 'Inquiry/submit';
 
 $route['default_controller'] = 'admin/list';
 $route['stat/(:any)'] = 'admin/stat/$1';
+$route['verify/(:any)'] = 'admin/verify/$1';
+$route['register'] = 'admin/register';
+$route['register_do'] = 'admin/register_do';
+$route['register_wait'] = 'admin/register_wait';
 $route['(:any)'] = 'admin/$1'; // Catch-all: Inquiry로 시작하지 않는 모든 경로는 admin으로 라우팅됩니다.
 
 

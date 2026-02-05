@@ -97,6 +97,13 @@ class Admin extends MY_Controller {
         redirect('/login');
     }
 
+    public function register() {
+        if ($this->session->userdata('admin_logged_in') === true) {
+            redirect('/');
+        }
+        $this->load->view('admin/register');
+    }
+
     public function register_do() {
         $username = $this->input->post('username');
         $password = $this->input->post('password');
@@ -130,18 +137,84 @@ class Admin extends MY_Controller {
 
         $this->admin->create_company($data);
 
-        $verify_link = base_url('verify_email/'.$token);
+        $verify_link = base_url('verify/'.$token);
 
         // 이메일 전송
-//        $this->load->library('email');
-//        $this->email->from('your@gmail.com', '관리자');
-//        $this->email->to($email);
-//        $this->email->subject('회원가입 이메일 인증');
-//        $this->email->message("아래 링크를 클릭해 인증을 완료하세요:<br><a href='{$verify_link}'>{$verify_link}</a>");
-//
-//        if(!$this->email->send()) {
-//            log_message('error', '메일 전송 실패: '.$this->email->print_debugger());
-//        }
+        $this->load->library('email');
+        $this->email->from(getenv('SMTP_USER') ?: 'noreply@web-bro.com', 'WinPlug');
+        $this->email->to($email);
+        $this->email->subject('[WinPlug] 회원가입 이메일 인증');
+
+        $email_body = "
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+</head>
+<body style='margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;'>
+    <table width='100%' cellpadding='0' cellspacing='0' style='background-color:#f4f4f5;padding:40px 20px;'>
+        <tr>
+            <td align='center'>
+                <table width='100%' style='max-width:480px;background:#ffffff;border-radius:16px;box-shadow:0 4px 6px rgba(0,0,0,0.05);'>
+                    <!-- Header -->
+                    <tr>
+                        <td style='padding:40px 40px 30px;text-align:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:16px 16px 0 0;'>
+                            <h1 style='margin:0;color:#ffffff;font-size:28px;font-weight:700;'>WinPlug</h1>
+                            <p style='margin:10px 0 0;color:rgba(255,255,255,0.9);font-size:14px;'>이벤트 마케팅 플랫폼</p>
+                        </td>
+                    </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td style='padding:40px;'>
+                            <h2 style='margin:0 0 16px;color:#1f2937;font-size:22px;font-weight:700;text-align:center;'>회원가입을 환영합니다!</h2>
+                            <p style='margin:0 0 30px;color:#6b7280;font-size:15px;line-height:1.6;text-align:center;'>
+                                {$staff_name}님, WinPlug에 가입해 주셔서 감사합니다.<br>
+                                아래 버튼을 클릭하여 이메일 인증을 완료해주세요.
+                            </p>
+
+                            <!-- CTA Button -->
+                            <table width='100%' cellpadding='0' cellspacing='0'>
+                                <tr>
+                                    <td align='center' style='padding:10px 0 30px;'>
+                                        <a href='{$verify_link}' style='display:inline-block;padding:16px 40px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#ffffff;text-decoration:none;border-radius:12px;font-weight:600;font-size:16px;box-shadow:0 4px 14px rgba(99,102,241,0.4);'>
+                                            이메일 인증하기
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style='margin:0 0 20px;color:#9ca3af;font-size:13px;text-align:center;'>
+                                버튼이 작동하지 않으면 아래 링크를 복사하세요:
+                            </p>
+                            <p style='margin:0;padding:12px;background:#f4f4f5;border-radius:8px;word-break:break-all;color:#6366f1;font-size:12px;text-align:center;'>
+                                {$verify_link}
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style='padding:30px 40px;background:#f9fafb;border-radius:0 0 16px 16px;border-top:1px solid #e5e7eb;'>
+                            <p style='margin:0;color:#9ca3af;font-size:12px;text-align:center;line-height:1.5;'>
+                                본 메일은 발신 전용입니다.<br>
+                                © 2025 WinPlug. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>";
+
+        $this->email->message($email_body);
+
+        if(!$this->email->send()) {
+            log_message('error', '메일 전송 실패: '.$this->email->print_debugger());
+        }
 
         redirect('/register_wait');
     }
