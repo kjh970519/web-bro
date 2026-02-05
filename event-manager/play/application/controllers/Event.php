@@ -30,7 +30,8 @@ class Event extends MY_Controller {
 	public function index()
 	{
 		$this->output->set_status_header(403);
-        header('Location: http://localhost:8081', true, 302);
+		$landing_url = getenv('LANDING_URL') ?: 'http://localhost:8081';
+        header('Location: ' . $landing_url, true, 302);
         exit;
 	}
 

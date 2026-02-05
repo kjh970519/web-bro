@@ -2,7 +2,7 @@
     const wp_widget = {
         setting: {
             user_key: "DEMO-USER",
-            domain: "http://localhost:8083",
+            domain: window.WINPLUG_DOMAIN || (window.location.protocol + "//" + window.location.host),
         },
 
         // 초기화

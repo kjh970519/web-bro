@@ -185,7 +185,8 @@ class Event extends MY_Controller {
         // ---------------------------------------------
         // 6) 이미지 처리 및 resources 업데이트
         // ---------------------------------------------
-        $base_url   = "http://localhost:8083/shared_images/{$event_key}/";
+        $image_base = getenv('IMAGE_BASE_URL') ?: 'http://localhost:8083';
+        $base_url   = "{$image_base}/shared_images/{$event_key}/";
         $resource_upload_dir = "/var/www/html/shared_images/{$event_key}/";
 
         // 업로드 디렉토리 생성

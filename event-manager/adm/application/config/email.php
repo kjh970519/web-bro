@@ -1,9 +1,9 @@
 <?php
 $config['protocol'] = 'smtp';
-$config['smtp_host'] = 'ssl://smtp.gmail.com';
-$config['smtp_port'] = 465;
-$config['smtp_user'] = 'winplug.no.reply@gmail.com';   // Gmail 주소
-$config['smtp_pass'] = 'sjghkehsrytpkmvg'; // 16자리 앱 비밀번호
+$config['smtp_host'] = getenv('SMTP_HOST') ?: 'ssl://smtp.gmail.com';
+$config['smtp_port'] = getenv('SMTP_PORT') ?: 465;
+$config['smtp_user'] = getenv('SMTP_USER') ?: '';
+$config['smtp_pass'] = getenv('SMTP_PASS') ?: '';
 $config['charset'] = 'utf-8';
 $config['mailtype'] = 'html';
 $config['newline'] = "\r\n";

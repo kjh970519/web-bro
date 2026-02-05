@@ -146,7 +146,8 @@ if(preg_match('/(iPhone|iPod|iPad|Android|Windows CE|BlackBerry|Symbian|Windows 
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#slot" data-event-key="10003">슬롯머신</button></li>
             </ul>
 
-            <script type="module" src="http://localhost:8083/assets/js/widget.js"></script>
+            <script>window.WINPLUG_DOMAIN = "<?= getenv('PLAY_URL') ?: 'http://localhost:8083' ?>";</script>
+            <script type="module" src="<?= getenv('PLAY_URL') ?: 'http://localhost:8083' ?>/assets/js/widget.js"></script>
             <div class="tab-content p-4 bg-white rounded shadow-lg border">
                 <div class="tab-pane fade show active" id="scratch">
                     <div class="demo-content">
