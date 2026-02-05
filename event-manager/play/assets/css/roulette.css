@@ -1,0 +1,79 @@
+.roulette-container < img {
+    all: unset;
+    display: block;
+}
+
+.roulette-container {
+    position: relative;
+    width: 100%;
+}
+
+/* 중앙 정렬 공통 클래스 */
+.center-abs {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* --- frame 이미지 --- */
+.frame-image {
+    width: 100%;
+    position: relative;
+}
+
+/* --- pin / 버튼 / 보드 --- */
+.pin-wrap,
+.board-wrap {
+    position: absolute;
+    top: 0;
+}
+
+/* z-index만 다름 */
+.pin-wrap    { z-index: 2; width: 100%; }
+.board-wrap  { z-index: 1; width: 100%; }
+
+/* 내부 이미지 */
+.pin-image,
+.board-image {
+    width: 100%;
+    display: block;
+}
+
+/* --- wheel --- */
+.roulette-wheel-wrap {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.roulette-wheel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+/* --- segment --- */
+.segment {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.segment-text {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    width: 20%;
+}

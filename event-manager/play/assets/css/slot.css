@@ -1,0 +1,195 @@
+/* ========================================
+   Slot Machine - Modern Style
+   ======================================== */
+
+.slot-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    box-sizing: border-box;
+}
+
+/* 슬롯박스 */
+.slot-container .slot-box {
+    width: 100%;
+    aspect-ratio: 2.5 / 1;
+    background: linear-gradient(180deg, #1e1e2e 0%, #13131a 100%);
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4%;
+    box-sizing: border-box;
+    overflow: hidden;
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(255,255,255,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+    gap: 3%;
+    position: relative;
+}
+
+/* 상단 장식 라인 */
+.slot-container .slot-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+}
+
+/* 릴 */
+.slot-container .reel {
+    flex: 1;
+    height: 100%;
+    background: linear-gradient(180deg, #0a0a0f 0%, #151520 50%, #0a0a0f 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+        inset 0 0 20px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(0,0,0,0.3);
+}
+
+/* 릴 상단/하단 그라디언트 오버레이 */
+.slot-container .reel::before,
+.slot-container .reel::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 30%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.slot-container .reel::before {
+    top: 0;
+    background: linear-gradient(180deg, rgba(10,10,15,0.9) 0%, transparent 100%);
+}
+
+.slot-container .reel::after {
+    bottom: 0;
+    background: linear-gradient(0deg, rgba(10,10,15,0.9) 0%, transparent 100%);
+}
+
+/* 중앙 하이라이트 라인 */
+.slot-container .reel .center-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.4), transparent);
+    transform: translateY(-50%);
+    z-index: 3;
+}
+
+.slot-container .icons {
+    position: absolute;
+    width: 100%;
+    top: 0;
+    transition: top 0.1s linear;
+}
+
+.slot-container .icon {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10%;
+    box-sizing: border-box;
+}
+
+.slot-container .icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+    transition: transform 0.2s ease;
+}
+
+/* 스피닝 상태 */
+.slot-container.spinning .reel {
+    box-shadow:
+        inset 0 0 20px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(99, 102, 241, 0.3),
+        0 0 20px rgba(99, 102, 241, 0.1);
+}
+
+/* 당첨 애니메이션 */
+.slot-container.winner .slot-box {
+    animation: slotWin 0.5s ease-in-out 3;
+}
+
+.slot-container.winner .icon.matched img {
+    animation: iconBounce 0.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+}
+
+@keyframes slotWin {
+    0%, 100% {
+        box-shadow:
+            0 10px 40px rgba(0,0,0,0.4),
+            0 0 0 1px rgba(255,255,255,0.05),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    50% {
+        box-shadow:
+            0 10px 40px rgba(0,0,0,0.4),
+            0 0 30px rgba(255, 215, 0, 0.3),
+            0 0 0 2px rgba(255, 215, 0, 0.5),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+}
+
+@keyframes iconBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* 레버/버튼 영역 */
+.slot-container .slot-lever {
+    margin-top: 16px;
+}
+
+.slot-container .slot-btn {
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    box-shadow:
+        0 4px 15px rgba(99, 102, 241, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s ease;
+}
+
+.slot-container .slot-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 6px 20px rgba(99, 102, 241, 0.5),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.slot-container .slot-btn:active {
+    transform: translateY(0);
+}
+
+.slot-container .slot-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}

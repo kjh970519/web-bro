@@ -1,0 +1,110 @@
+/* 기존 sidebar, content 유지 */
+body {
+  overflow-x: hidden;
+}
+
+#container-wrap > div:nth-child(2) {
+  width: 100%;
+  padding: 10px;
+}
+
+table tr th, td {
+  text-align: center;
+  white-space: nowrap;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+table a {
+  color: unset;
+  text-decoration: none;
+}
+
+.content-wrap {
+  overflow-x: scroll;
+  width: 100%;
+  margin-right: 36px;
+}
+
+.sticky {
+  position: sticky;
+  left: 0;
+}
+
+.go-url {
+  cursor: pointer;
+}
+
+.saturday td {
+  color: blue;
+}
+
+.sunday td {
+  color: red;
+}
+
+/* Custom Switch Style */
+.form-switch {
+  padding-left: 3.0em; /* 스위치 크기에 따라 조절 */
+}
+
+/* 스위치 자체 스타일 */
+.form-switch .form-check-input {
+  width: 2.5em;       /* 스위치 전체 너비 */
+  height: 1.25em;     /* 스위치 높이 */
+  margin-top: 0.1em;
+  cursor: pointer;
+  background-color: #dc3545; /* N 상태 (Off)일 때 빨간색 (danger) */
+  border-color: #dc3545;
+  background-image: none; /* 기본 애니메이션 제거 */
+  transition: background-color 0.3s ease-in-out;
+}
+
+/* 스위치 버튼 (움직이는 원) 스타일 */
+.form-switch .form-check-input:not(:checked) {
+  /* N 상태일 때 버튼 위치 */
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input:checked {
+  /* Y 상태 (On)일 때 초록색 (success) */
+  background-color: #198754;
+  border-color: #198754;
+
+  /* Y 상태일 때 버튼 위치 */
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+/* 포커스 시 그림자 효과 제거 (더 깔끔하게) */
+.form-switch .form-check-input:focus {
+  box-shadow: none;
+  outline: 0;
+}
+
+/* 스위치 크기 조절 (선택 사항) */
+.form-switch.form-switch-lg .form-check-input {
+  width: 3.5em;
+  height: 1.75em;
+  margin-top: -0.1em;
+}
+
+/* 텍스트 추가 (선택 사항: ON/OFF 텍스트를 스위치 위에 표시) */
+.form-check-input::after {
+  content: 'OFF';
+  position: absolute;
+  right: 0.3em;
+  top: 0.15em;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: bold;
+  line-height: 1;
+  transition: transform 0.3s ease-in-out;
+  display: none;
+}
+
+.form-check-input:checked::after {
+  content: 'ON';
+  left: 0.3em;
+  right: auto;
+  display: none;
+  /* transform: translateX(100%); */ /* 움직임을 원하면 사용 */
+}

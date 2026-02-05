@@ -1,0 +1,146 @@
+version: '3.9'
+
+# ===========================================
+# Event Manager - Production (Vultr Server)
+# ===========================================
+# 사용법:
+# 1. .env 파일 생성 후 환경변수 설정
+# 2. docker compose -f docker-compose.prod.yml up -d
+
+services:
+  # [MinIO] S3 호환 저장소
+  minio:
+    image: minio/minio:latest
+    container_name: event_minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - minio-storage:/data
+    command: server /data --console-address ":9001"
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - event-internal
+
+  # [MinIO Setup] 버킷 자동 생성
+  minio-setup:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_USER: ${MINIO_USER:-admin}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 $${MINIO_USER} $${MINIO_PASSWORD};
+      /usr/bin/mc mb myminio/event-bucket || true;
+      /usr/bin/mc anonymous set public myminio/event-bucket;
+      exit 0;
+      "
+    networks:
+      - event-internal
+
+  # [Admin] 관리자 페이지
+  adm:
+    build: ./adm
+    container_name: event_adm
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${ADM_URL}
+      - S3_ENDPOINT=http://minio:9000
+      - S3_ACCESS_KEY=${MINIO_USER:-admin}
+      - S3_SECRET_KEY=${MINIO_PASSWORD}
+      - S3_BUCKET=event-bucket
+      - S3_REGION=kr-standard
+      - IMAGE_BASE_URL=${PLAY_URL}
+      - SMTP_HOST=${SMTP_HOST:-ssl://smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+    volumes:
+      - ./adm:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+      - minio-setup
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Landing] 랜딩 페이지
+  landing:
+    build: ./landing
+    container_name: event_landing
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${LANDING_URL}
+      - PLAY_URL=${PLAY_URL}
+      - IMAGE_BASE_URL=${PLAY_URL}
+    volumes:
+      - ./landing:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Play] 게임 API 서버
+  play:
+    build: ./play
+    container_name: event_play
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${PLAY_URL}
+      - LANDING_URL=${LANDING_URL}
+      - IMAGE_BASE_URL=${PLAY_URL}
+    volumes:
+      - ./play:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Redis] 캐시 & 세션
+  redis:
+    image: redis:7-alpine
+    container_name: event_redis
+    command: ["redis-server", "--timeout", "0"]
+    restart: always
+    networks:
+      - event-internal
+
+  # [Callback Worker] 비동기 콜백 처리
+  callback_worker:
+    build: ./play
+    container_name: event_callback_worker
+    command: sh -c "php /var/www/html/worker/callback_consumer.php"
+    volumes:
+      - ./play:/var/www/html
+      - ./worker:/var/www/html/worker
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+
+volumes:
+  minio-storage:
+  shared-images:
+
+networks:
+  event-internal:
+    driver: bridge
+  nginx-proxy-manager_default:
+    external: true

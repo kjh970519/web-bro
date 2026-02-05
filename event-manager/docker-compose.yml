@@ -1,0 +1,127 @@
+version: '3.9'
+
+services:
+  # [MinIO] S3 호환 저장소
+  minio:
+    image: minio/minio:latest
+    container_name: event_minio
+    ports:
+      - "9000:9000" # API 통신용
+      - "9001:9001" # 관리 콘솔 UI
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-password123}
+    volumes:
+      - minio-storage:/data
+    command: server /data --console-address ":9001"
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # [MinIO Setup] 실행 시 자동으로 버킷 생성 및 공개 권한 설정
+  minio-setup:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_USER: ${MINIO_USER:-admin}
+      MINIO_PASSWORD: ${MINIO_PASSWORD:-password123}
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 $${MINIO_USER} $${MINIO_PASSWORD};
+      /usr/bin/mc mb myminio/event-bucket || true;
+      /usr/bin/mc policy set public myminio/event-bucket;
+      exit 0;
+      "
+
+  # [Admin] 이미지 등록/제거 (SDK 설치 필요)
+  adm:
+    build: ./adm
+    container_name: event_adm
+    ports:
+      - "8082:80"
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${ADM_URL:-http://localhost:8082}
+      - S3_ENDPOINT=http://minio:9000
+      - S3_ACCESS_KEY=${MINIO_USER:-admin}
+      - S3_SECRET_KEY=${MINIO_PASSWORD:-password123}
+      - S3_BUCKET=event-bucket
+      - S3_REGION=kr-standard
+      - IMAGE_BASE_URL=${PLAY_URL:-http://localhost:8083}
+      - SMTP_HOST=${SMTP_HOST:-ssl://smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+    volumes:
+      - ./adm:/var/www/html
+      - ./shared_images:/var/www/html/shared_images
+    depends_on:
+      - redis
+      - minio-setup
+
+  landing:
+    build: ./landing
+    container_name: event_landing
+    ports:
+      - "8081:80"
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${LANDING_URL:-http://localhost:8081}
+      - PLAY_URL=${PLAY_URL:-http://localhost:8083}
+      - IMAGE_BASE_URL=${PLAY_URL:-http://localhost:8083}
+    volumes:
+      - ./landing:/var/www/html
+      - ./shared_images:/var/www/html/shared_images
+    depends_on:
+      - redis
+
+  play:
+    build: ./play
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=${PLAY_URL:-http://localhost:8083}
+      - LANDING_URL=${LANDING_URL:-http://localhost:8081}
+      - IMAGE_BASE_URL=${PLAY_URL:-http://localhost:8083}
+    volumes:
+      - ./play:/var/www/html
+      - ./shared_images:/var/www/html/shared_images
+    depends_on:
+      - redis
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      mode: replicated
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+
+  redis:
+    image: redis:latest
+    container_name: event-redis
+    command: ["redis-server", "--timeout", "0"]
+    ports:
+      - "6380:6379"
+
+  callback_worker:
+    build: ./play
+    container_name: event_callback_worker
+    command: sh -c "chown -R www-data:www-data /var/www/html && php /var/www/html/worker/callback_consumer.php"
+    volumes:
+      - ./play:/var/www/html
+      - ./worker:/var/www/html/worker
+    depends_on:
+      - redis
+    restart: always
+
+volumes:
+  grafana-storage:
+  minio-storage: # MinIO 데이터 보관용

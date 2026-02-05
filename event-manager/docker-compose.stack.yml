@@ -1,0 +1,139 @@
+# ===========================================
+# Event Manager - Portainer Stack
+# ===========================================
+# Portainer > Stacks > Add Stack > Web editor에 붙여넣기
+
+services:
+  # [MinIO] S3 호환 저장소
+  minio:
+    image: minio/minio:latest
+    container_name: event_minio
+    environment:
+      MINIO_ROOT_USER: eventadmin
+      MINIO_ROOT_PASSWORD: EventMinio2024!
+    volumes:
+      - minio-storage:/data
+    command: server /data --console-address ":9001"
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - event-internal
+
+  # [MinIO Setup] 버킷 자동 생성
+  minio-setup:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 eventadmin EventMinio2024!;
+      /usr/bin/mc mb myminio/event-bucket || true;
+      /usr/bin/mc anonymous set public myminio/event-bucket;
+      exit 0;
+      "
+    networks:
+      - event-internal
+
+  # [Admin] 관리자 페이지
+  adm:
+    image: event-adm:latest
+    container_name: event_adm
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=https://event-admin.web-bro.com
+      - S3_ENDPOINT=http://minio:9000
+      - S3_ACCESS_KEY=eventadmin
+      - S3_SECRET_KEY=EventMinio2024!
+      - S3_BUCKET=event-bucket
+      - S3_REGION=kr-standard
+      - IMAGE_BASE_URL=https://event-play.web-bro.com
+      - SMTP_HOST=ssl://smtp.gmail.com
+      - SMTP_PORT=465
+      - SMTP_USER=
+      - SMTP_PASS=
+    volumes:
+      - /opt/event-manager/adm:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+      - minio-setup
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Landing] 랜딩 페이지
+  landing:
+    image: event-landing:latest
+    container_name: event_landing
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=https://event.web-bro.com
+      - PLAY_URL=https://event-play.web-bro.com
+      - IMAGE_BASE_URL=https://event-play.web-bro.com
+    volumes:
+      - /opt/event-manager/landing:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Play] 게임 API 서버
+  play:
+    image: event-play:latest
+    container_name: event_play
+    environment:
+      - REAL_IP_HEADER=X-Forwarded-For
+      - BASE_URL=https://event-play.web-bro.com
+      - LANDING_URL=https://event.web-bro.com
+      - IMAGE_BASE_URL=https://event-play.web-bro.com
+    volumes:
+      - /opt/event-manager/play:/var/www/html
+      - shared-images:/var/www/html/shared_images
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+      - nginx-proxy-manager_default
+
+  # [Redis] 캐시 & 세션
+  redis:
+    image: redis:7-alpine
+    container_name: event_redis
+    command: ["redis-server", "--timeout", "0"]
+    restart: always
+    networks:
+      - event-internal
+
+  # [Callback Worker] 비동기 콜백 처리
+  callback_worker:
+    image: event-play:latest
+    container_name: event_callback_worker
+    command: php /var/www/html/worker/callback_consumer.php
+    volumes:
+      - /opt/event-manager/play:/var/www/html
+      - /opt/event-manager/worker:/var/www/html/worker
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - event-internal
+
+volumes:
+  minio-storage:
+  shared-images:
+
+networks:
+  event-internal:
+    driver: bridge
+  nginx-proxy-manager_default:
+    external: true
