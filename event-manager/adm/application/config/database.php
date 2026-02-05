@@ -75,10 +75,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'event_db',
-	'username' => 'event_user',
-	'password' => 'xptmxm12',
-	'database' => 'event',
+	'hostname' => 'db.web-bro.com',
+	'username' => 'root',
+	'password' => 'Dlraudwp519@',
+	'database' => 'event_manager',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
